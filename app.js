@@ -96,6 +96,11 @@
     modalMsg: document.getElementById('modalMsg'),
     testMailBtn: document.getElementById('testMailBtn'),
     saveMailBtn: document.getElementById('saveMailBtn'),
+    installAppBtn: document.getElementById('installAppBtn'),
+    installModal: document.getElementById('installModal'),
+    installGuideBody: document.getElementById('installGuideBody'),
+    closeInstallModalBtn: document.getElementById('closeInstallModalBtn'),
+    doneInstallModalBtn: document.getElementById('doneInstallModalBtn'),
   };
 
   // ── HELPERS ──
@@ -776,5 +781,91 @@
     });
   }
 
+  // ── PWA INSTALL APP + SERVICE WORKER ──
+  let deferredInstallPrompt = null;
+
+  function isRunningStandalone() {
+    return (
+      window.matchMedia('(display-mode: standalone)').matches ||
+      window.navigator.standalone === true
+    );
+  }
+
+  function updateInstallButtonVisibility() {
+    if (!el.installAppBtn) return;
+    if (isRunningStandalone()) {
+      el.installAppBtn.classList.add('hidden');
+    } else {
+      el.installAppBtn.classList.remove('hidden');
+    }
+  }
+
+  function showInstallGuideModal() {
+    const ua = navigator.userAgent || '';
+    const isIOS = /iPhone|iPad|iPod/i.test(ua);
+    const isAndroid = /Android/i.test(ua);
+
+    if (isIOS) {
+      el.installGuideBody.innerHTML = `
+        <div class="install-step"><span class="step-num">1</span><div>Open this page in <strong>Safari</strong> and tap the <strong>Share</strong> icon (square with upward arrow) at the bottom bar.</div></div>
+        <div class="install-step"><span class="step-num">2</span><div>Scroll down and tap <strong>Add to Home Screen</strong>.</div></div>
+        <div class="install-step"><span class="step-num">3</span><div>Tap <strong>Add</strong> — the <strong>KSB Policy</strong> app icon will appear right on your iPhone Home Screen!</div></div>
+      `;
+    } else if (isAndroid) {
+      el.installGuideBody.innerHTML = `
+        <div class="install-step"><span class="step-num">1</span><div>Tap the <strong>⋮</strong> menu button at the top-right corner of Chrome.</div></div>
+        <div class="install-step"><span class="step-num">2</span><div>Tap <strong>Add to Home screen</strong> or <strong>Install app</strong>.</div></div>
+        <div class="install-step"><span class="step-num">3</span><div>Confirm <strong>Install</strong> — the <strong>KSB Policy</strong> app icon will be saved directly to your phone!</div></div>
+      `;
+    } else {
+      el.installGuideBody.innerHTML = `
+        <div class="install-step"><span class="step-num">1</span><div>In <strong>Chrome</strong> or <strong>Edge</strong>, click the <strong>Install icon</strong> in the right side of the address bar (or open menu <strong>⋮ → Cast, save, and share → Install page as app</strong>).</div></div>
+        <div class="install-step"><span class="step-num">2</span><div>On your phone, open <strong>madhavbhati.github.io/ksbinsurance</strong> and tap <strong>Install App</strong> to save it straight to your Home Screen!</div></div>
+      `;
+    }
+    el.installModal.classList.remove('hidden');
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    updateInstallButtonVisibility();
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    if (el.installAppBtn) el.installAppBtn.classList.add('hidden');
+  });
+
+  if (el.installAppBtn) {
+    el.installAppBtn.addEventListener('click', async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          deferredInstallPrompt = null;
+          el.installAppBtn.classList.add('hidden');
+        }
+      } else {
+        showInstallGuideModal();
+      }
+    });
+  }
+
+  if (el.closeInstallModalBtn) el.closeInstallModalBtn.addEventListener('click', () => el.installModal.classList.add('hidden'));
+  if (el.doneInstallModalBtn) el.doneInstallModalBtn.addEventListener('click', () => el.installModal.classList.add('hidden'));
+  if (el.installModal) {
+    el.installModal.addEventListener('click', (e) => {
+      if (e.target === el.installModal) el.installModal.classList.add('hidden');
+    });
+  }
+
+  if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+
+  updateInstallButtonVisibility();
   loadMailConfig();
 })();

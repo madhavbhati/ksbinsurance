@@ -2,21 +2,41 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>THE KSB INSURANCE HUB™ — Policy Header</title>
+  <meta name="description" content="Attach The KSB Insurance Hub™ renewal header and footer to insurance policy PDFs." />
   <meta name="theme-color" content="#07080a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="KSB Policy" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png" />
   <link rel="manifest" href="manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Oswald:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="stylesheet" href="styles.css?v=9" />
 </head>
 <body>
   <main class="shell">
-    <!-- Minimal Brand Header -->
+    <!-- Minimal Brand Header + Install App Button -->
     <header class="brand-header">
-      <h1 class="brand-name">THE KSB INSURANCE HUB<sup>™</sup></h1>
-      <p class="brand-sub">Upload Policy PDF · Attach KSB Header · Print, Download or Mail</p>
+      <div class="brand-row">
+        <div class="brand-titles">
+          <h1 class="brand-name">THE KSB INSURANCE HUB<sup>™</sup></h1>
+          <p class="brand-sub">Upload Policy PDF · Print, Download or Mail</p>
+        </div>
+        <button type="button" class="install-pill" id="installAppBtn" aria-label="Install KSB Policy App">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="2" width="14" height="20" rx="2" ry="2"/>
+            <line x1="12" y1="7" x2="12" y2="14"/>
+            <polyline points="9 11 12 14 15 11"/>
+            <line x1="12" y1="18" x2="12.01" y2="18"/>
+          </svg>
+          <span>Install App</span>
+        </button>
+      </div>
     </header>
 
     <!-- Single Ultra-Simple Card -->
@@ -34,7 +54,7 @@
           </svg>
         </div>
         <button type="button" class="btn btn-primary btn-lg" id="uploadBtn">Upload Policy PDF</button>
-        <p class="upload-hint">or drag &amp; drop PDF here</p>
+        <p class="upload-hint">tap to select or drag &amp; drop PDF</p>
       </div>
 
       <!-- STATE 2: DOWNLOAD / PRINT / MAIL + SCROLLABLE PREVIEW -->
@@ -47,7 +67,7 @@
           <button type="button" class="link-btn" id="uploadAnotherBtn">Upload Another</button>
         </div>
 
-        <!-- Simple 3-Button Action Row: Download | Print | Send Mail -->
+        <!-- Compact 3-Button Row: Download | Print | Send Mail -->
         <div class="action-grid">
           <button type="button" class="btn btn-primary" id="downloadBtn">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -63,7 +83,7 @@
           </button>
         </div>
 
-        <!-- Mail Feedback Banner (only shown when Send Mail is clicked) -->
+        <!-- Mail Feedback Banner (only when Send Mail is clicked) -->
         <div class="mail-banner hidden" id="mailBanner"></div>
 
         <!-- Header Page Selector (shown automatically for 2+ page PDFs) -->
@@ -110,7 +130,6 @@
           <input type="email" id="toEmail" class="input" placeholder="theksb11@gmail.com" value="theksb11@gmail.com" required />
         </label>
 
-        <!-- Online / GitHub Pages (Free Google Apps Script Webhook) -->
         <div id="webhookFields" class="mode-fields">
           <label class="field">
             <span>Google Apps Script Web App URL <small>(Paste your script.google.com/macros/s/.../exec URL)</small></span>
@@ -122,7 +141,6 @@
           </div>
         </div>
 
-        <!-- Local Mac Server SMTP -->
         <div id="smtpFields" class="mode-fields hidden">
           <label class="field">
             <span>Sender Gmail / SMTP Email</span>
@@ -157,9 +175,23 @@
     </div>
   </div>
 
+  <!-- Install App Guide Modal (shown on iPhone Safari or browsers without native prompt) -->
+  <div class="modal-backdrop hidden" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="installModalTitle">Save as Phone App</h2>
+        <button type="button" class="close-btn" id="closeInstallModalBtn" aria-label="Close">×</button>
+      </div>
+      <div class="install-guide" id="installGuideBody"></div>
+      <div class="modal-actions" style="margin-top: 16px;">
+        <button type="button" class="btn btn-primary" id="doneInstallModalBtn">Got It</button>
+      </div>
+    </div>
+  </div>
+
   <script src="vendor/pdf-lib.min.js"></script>
   <script src="vendor/pdf.min.js"></script>
-  <script src="assets/ksb-header-data.js?v=8"></script>
-  <script src="app.js?v=8"></script>
+  <script src="assets/ksb-header-data.js?v=9"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>

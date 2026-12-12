@@ -16,6 +16,7 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+  -webkit-tap-highlight-color: transparent;
 }
 
 html, body {
@@ -24,6 +25,7 @@ html, body {
   color: var(--text);
   font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
 }
 
 .hidden { display: none !important; }
@@ -31,21 +33,32 @@ html, body {
 .shell {
   max-width: 740px;
   margin: 0 auto;
-  padding: 26px 16px 42px;
+  padding: calc(22px + env(safe-area-inset-top)) 16px calc(36px + env(safe-area-inset-bottom));
 }
 
-/* Header */
+/* Header + Install App Pill */
 .brand-header {
-  text-align: center;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
+}
+
+.brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand-titles {
+  min-width: 0;
 }
 
 .brand-name {
   font-family: 'Oswald', sans-serif;
-  font-size: 1.65rem;
+  font-size: 1.55rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   color: #ffffff;
+  line-height: 1.15;
 }
 
 .brand-name sup {
@@ -55,9 +68,39 @@ html, body {
 }
 
 .brand-sub {
-  margin-top: 5px;
-  font-size: 0.84rem;
+  margin-top: 4px;
+  font-size: 0.8rem;
   color: var(--dim);
+}
+
+.install-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  min-height: 38px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border-light);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.77rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.16s, border-color 0.16s;
+}
+
+.install-pill svg {
+  width: 15px;
+  height: 15px;
+  color: #fda4af;
+}
+
+.install-pill:hover {
+  background: rgba(200, 30, 43, 0.16);
+  border-color: var(--crimson);
 }
 
 /* Main Card */
@@ -72,8 +115,8 @@ html, body {
 
 /* Upload State */
 .upload-box {
-  padding: 58px 24px;
-  margin: 18px;
+  padding: 58px 22px;
+  margin: 16px;
   border: 1.5px dashed var(--border-light);
   border-radius: 10px;
   background: radial-gradient(ellipse at top, rgba(200, 30, 43, 0.07), transparent 70%), var(--surface-2);
@@ -89,8 +132,8 @@ html, body {
 }
 
 .upload-icon {
-  width: 52px;
-  height: 52px;
+  width: 54px;
+  height: 54px;
   margin: 0 auto 18px;
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.04);
@@ -101,7 +144,7 @@ html, body {
   color: #e2e8f0;
 }
 
-.upload-icon svg { width: 25px; height: 25px; }
+.upload-icon svg { width: 26px; height: 26px; }
 
 .upload-hint {
   margin-top: 12px;
@@ -114,12 +157,13 @@ html, body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 11px 16px;
+  gap: 7px;
+  min-height: 44px;
+  padding: 10px 14px;
   border-radius: 8px;
   border: 1px solid transparent;
   font-family: inherit;
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   font-weight: 700;
   cursor: pointer;
   transition: background 0.16s, border-color 0.16s, transform 0.1s;
@@ -131,7 +175,8 @@ html, body {
 
 .btn-lg {
   padding: 13px 28px;
-  font-size: 0.95rem;
+  font-size: 0.96rem;
+  min-height: 48px;
 }
 
 .btn-primary {
@@ -160,6 +205,7 @@ html, body {
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
+  padding: 4px 2px;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -168,15 +214,15 @@ html, body {
 
 /* Result State */
 .result-box {
-  padding: 16px 18px 18px;
+  padding: 15px 16px 16px;
 }
 
 .result-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 13px;
+  gap: 10px;
+  margin-bottom: 12px;
 }
 
 .file-meta {
@@ -187,7 +233,7 @@ html, body {
 }
 
 .file-name {
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   font-weight: 700;
   color: #ffffff;
   white-space: nowrap;
@@ -196,32 +242,25 @@ html, body {
 }
 
 .file-pages {
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   color: #86efac;
   font-weight: 600;
 }
 
-/* 3-Button Row: Download | Print | Send Mail */
+/* 3-Button Row: Download | Print | Send Mail (always sleek 3-column even on phones!) */
 .action-grid {
   display: grid;
-  grid-template-columns: 1.25fr 1fr 1fr;
-  gap: 9px;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  gap: 8px;
   margin-bottom: 12px;
 }
 
-@media (max-width: 480px) {
-  .action-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* Header Page Selector */
+/* Header Page Selector (touch-scrollable row on phones) */
 .header-picker {
   display: flex;
   align-items: center;
   gap: 10px;
-  flex-wrap: wrap;
-  padding: 9px 12px;
+  padding: 8px 11px;
   margin-bottom: 12px;
   border-radius: 8px;
   background: var(--surface-2);
@@ -229,20 +268,26 @@ html, body {
 }
 
 .picker-label {
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   font-weight: 700;
   color: var(--dim);
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .picker-pills {
   display: flex;
-  flex-wrap: wrap;
   gap: 6px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
 }
 
+.picker-pills::-webkit-scrollbar { display: none; }
+
 .pill-btn {
-  padding: 5px 12px;
+  padding: 6px 13px;
+  min-height: 32px;
   border-radius: 999px;
   border: 1px solid var(--border-light);
   background: transparent;
@@ -250,6 +295,8 @@ html, body {
   font-family: inherit;
   font-size: 0.75rem;
   font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
@@ -298,28 +345,30 @@ html, body {
   background: #0a0c10;
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 14px;
-  max-height: 76vh;
+  padding: 12px;
+  max-height: 74vh;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   scroll-behavior: smooth;
 }
 
 .pages-stack {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
 }
 
 .page-card {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 6px;
 }
 
 .page-caption {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   font-size: 0.74rem;
   font-weight: 600;
   color: var(--dim);
@@ -329,14 +378,14 @@ html, body {
 .page-tag {
   font-size: 0.7rem;
   font-weight: 700;
-  padding: 2px 9px;
+  padding: 3px 9px;
   border-radius: 999px;
   background: rgba(148, 163, 184, 0.14);
   color: #cbd5e1;
 }
 
 .page-tag.is-header {
-  background: rgba(200, 30, 43, 0.2);
+  background: rgba(200, 30, 43, 0.22);
   color: #fda4af;
 }
 
@@ -345,7 +394,7 @@ html, body {
   border: 1px solid var(--border-light);
   color: var(--dim);
   border-radius: 999px;
-  padding: 2px 9px;
+  padding: 3px 10px;
   font-family: inherit;
   font-size: 0.7rem;
   font-weight: 600;
@@ -372,13 +421,13 @@ html, body {
 
 /* Bottom Mail Settings Bar */
 .mail-bar {
-  padding: 12px 18px;
+  padding: 12px 16px;
   background: var(--surface-2);
   border-top: 1px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
@@ -386,9 +435,16 @@ html, body {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.78rem;
+  font-size: 0.77rem;
   font-weight: 600;
   color: var(--dim);
+  min-width: 0;
+}
+
+.mail-status span:last-child {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .dot {
@@ -415,6 +471,8 @@ html, body {
   font-size: 0.86rem;
   font-weight: 600;
   z-index: 10;
+  text-align: center;
+  padding: 16px;
 }
 
 .spinner {
@@ -428,22 +486,24 @@ html, body {
 
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* Mail Modal */
+/* Modals */
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.72);
+  background: rgba(0, 0, 0, 0.74);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: 14px;
   z-index: 50;
 }
 
 .modal {
   width: 100%;
   max-width: 440px;
+  max-height: 90vh;
+  overflow-y: auto;
   background: var(--surface);
   border: 1px solid var(--border-light);
   border-radius: 12px;
@@ -468,18 +528,18 @@ html, body {
   background: transparent;
   border: none;
   color: var(--dim);
-  font-size: 1.4rem;
+  font-size: 1.5rem;
   line-height: 1;
   cursor: pointer;
-  padding: 2px 6px;
+  padding: 4px 8px;
 }
 
 .close-btn:hover { color: #ffffff; }
 
 .modal-desc {
-  font-size: 0.78rem;
+  font-size: 0.79rem;
   color: var(--dim);
-  margin-bottom: 16px;
+  margin-bottom: 14px;
   line-height: 1.45;
 }
 
@@ -530,13 +590,13 @@ html, body {
 
 .input {
   width: 100%;
-  padding: 9px 11px;
+  padding: 10px 11px;
   border-radius: 7px;
   background: var(--surface-2);
   border: 1px solid var(--border-light);
   color: #ffffff;
   font-family: inherit;
-  font-size: 0.84rem;
+  font-size: 0.88rem;
   outline: none;
 }
 
@@ -583,4 +643,112 @@ html, body {
   justify-content: flex-end;
   gap: 8px;
   margin-top: 4px;
+  flex-wrap: wrap;
+}
+
+/* Install Guide Steps */
+.install-guide {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.install-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.step-num {
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  border-radius: 50%;
+  background: var(--crimson);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+
+/* ── PHONE OPTIMIZATION (<= 560px) ── */
+@media (max-width: 560px) {
+  .shell {
+    padding: calc(14px + env(safe-area-inset-top)) 10px calc(22px + env(safe-area-inset-bottom));
+  }
+
+  .brand-name {
+    font-size: 1.18rem;
+    letter-spacing: 0.08em;
+  }
+
+  .brand-sub {
+    font-size: 0.72rem;
+  }
+
+  .install-pill {
+    padding: 7px 11px;
+    font-size: 0.73rem;
+  }
+
+  .upload-box {
+    margin: 12px;
+    padding: 46px 16px;
+  }
+
+  .result-box {
+    padding: 12px 10px 12px;
+  }
+
+  /* Compact 3-column mobile button bar (fits neatly on 1 row!) */
+  .action-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .action-grid .btn {
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 6px;
+    font-size: 0.74rem;
+    min-height: 52px;
+  }
+
+  .action-grid .btn svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .preview-scroll {
+    padding: 8px;
+    max-height: 68vh;
+  }
+
+  .pages-stack {
+    gap: 12px;
+  }
+
+  /* Prevent iOS Safari zoom when focusing inputs */
+  .input {
+    font-size: 16px;
+  }
+
+  .modal-actions {
+    flex-direction: column-reverse;
+  }
+
+  .modal-actions .btn {
+    width: 100%;
+  }
 }
