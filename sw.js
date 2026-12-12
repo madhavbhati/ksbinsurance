@@ -1,11 +1,12 @@
-const CACHE_NAME = 'ksb-policy-app-v9';
+const CACHE_NAME = 'ksb-policy-app-v10';
+const SHARED_CACHE = 'ksb-shared-pdf-v1';
 const SHELL_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=9',
-  './app.js?v=9',
+  './styles.css?v=10',
+  './app.js?v=10',
   './manifest.json',
-  './assets/ksb-header-data.js?v=9',
+  './assets/ksb-header-data.js?v=10',
   './assets/icon-180.png',
   './assets/icon-192.png',
   './assets/icon-512.png',
@@ -23,16 +24,44 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((k) => k !== CACHE_NAME && k !== SHARED_CACHE)
+            .map((k) => caches.delete(k))
+        )
+      )
       .then(() => self.clients.claim())
   );
 });
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
-  if (req.method !== 'GET') return;
-
   const url = new URL(req.url);
+
+  // Receive PDF shared from WhatsApp / Files / Gmail via Android Share Sheet (Web Share Target API)
+  if (req.method === 'POST' && url.pathname.endsWith('/share-target')) {
+    event.respondWith((async () => {
+      try {
+        const formData = await req.formData();
+        const file = formData.get('pdf');
+        if (file && typeof file !== 'string') {
+          const cache = await caches.open(SHARED_CACHE);
+          const sharedKey = new URL('./__shared_pdf__', self.registration.scope).href;
+          const headers = new Headers({
+            'Content-Type': file.type || 'application/pdf',
+            'X-File-Name': encodeURIComponent(file.name || 'Shared_Policy.pdf'),
+          });
+          await cache.put(sharedKey, new Response(await file.arrayBuffer(), { headers }));
+        }
+      } catch (_) {}
+      const redirectUrl = new URL('./?shared=1', self.registration.scope).href;
+      return Response.redirect(redirectUrl, 303);
+    })());
+    return;
+  }
+
+  if (req.method !== 'GET') return;
   if (url.origin !== self.location.origin) return;
   if (url.pathname.includes('/api/')) return;
 

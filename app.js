@@ -866,6 +866,47 @@
     });
   }
 
+  // ── HANDLE PDF SHARED FROM PHONE SHARE SHEET (?shared=1) OR "OPEN WITH" ──
+  async function consumeSharedPdfIfPresent() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('shared') === '1' && 'caches' in window) {
+      try {
+        const cache = await caches.open('ksb-shared-pdf-v1');
+        const dirUrl = window.location.origin + window.location.pathname.replace(/[^/]*$/, '');
+        const sharedKey = new URL('./__shared_pdf__', dirUrl).href;
+        const match = await cache.match(sharedKey);
+        if (match) {
+          const blob = await match.blob();
+          const rawName = match.headers.get('X-File-Name');
+          const fileName = rawName ? decodeURIComponent(rawName) : 'Shared_Policy.pdf';
+          await cache.delete(sharedKey);
+          if (window.history && window.history.replaceState) {
+            window.history.replaceState({}, document.title, dirUrl);
+          }
+          const sharedFile = new File([blob], fileName, { type: 'application/pdf' });
+          await handleFile(sharedFile);
+          return;
+        }
+      } catch (err) {
+        console.error('Shared PDF load failed:', err);
+      }
+    }
+
+    // Desktop / ChromeOS / Android "Open with KSB Policy" file_handlers support
+    if ('launchQueue' in window && window.launchQueue) {
+      window.launchQueue.setConsumer(async (launchParams) => {
+        if (!launchParams || !launchParams.files || !launchParams.files.length) return;
+        try {
+          const file = await launchParams.files[0].getFile();
+          if (file) await handleFile(file);
+        } catch (err) {
+          console.error('File launch handler failed:', err);
+        }
+      });
+    }
+  }
+
   updateInstallButtonVisibility();
   loadMailConfig();
+  consumeSharedPdfIfPresent();
 })();
