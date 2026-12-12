@@ -69,6 +69,7 @@
     filePages: document.getElementById('filePages'),
     uploadAnotherBtn: document.getElementById('uploadAnotherBtn'),
     downloadBtn: document.getElementById('downloadBtn'),
+    shareBtn: document.getElementById('shareBtn'),
     printBtn: document.getElementById('printBtn'),
     sendMailBtn: document.getElementById('sendMailBtn'),
     mailBanner: document.getElementById('mailBanner'),
@@ -621,6 +622,30 @@
     setTimeout(() => URL.revokeObjectURL(url), 5000);
   }
 
+  async function sharePdf() {
+    if (!state.outputBytes) return;
+    const filename = state.outputName || 'Policy_KSB.pdf';
+    const pdfFile = new File([state.outputBytes], filename, { type: 'application/pdf' });
+
+    if (navigator.share) {
+      try {
+        if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+          await navigator.share({
+            title: filename,
+            text: 'Please find your insurance policy attached. For Renewal Contact: 9811157973 (The KSB Insurance Hub™).',
+            files: [pdfFile],
+          });
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+
+    downloadPdf();
+    setMailBanner('sent', `Saved ${filename} — share it directly via WhatsApp or your preferred app.`);
+  }
+
   function resetToUpload() {
     state.originalBytes = null;
     state.cachedSource = null;
@@ -760,6 +785,7 @@
   });
 
   el.downloadBtn.addEventListener('click', downloadPdf);
+  el.shareBtn.addEventListener('click', sharePdf);
   el.printBtn.addEventListener('click', printPdf);
   el.sendMailBtn.addEventListener('click', sendMailNow);
   el.uploadAnotherBtn.addEventListener('click', resetToUpload);

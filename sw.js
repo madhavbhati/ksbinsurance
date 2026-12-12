@@ -1,12 +1,12 @@
-const CACHE_NAME = 'ksb-policy-app-v10';
+const CACHE_NAME = 'ksb-policy-app-v11';
 const SHARED_CACHE = 'ksb-shared-pdf-v1';
 const SHELL_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=10',
-  './app.js?v=10',
+  './styles.css?v=11',
+  './app.js?v=11',
   './manifest.json',
-  './assets/ksb-header-data.js?v=10',
+  './assets/ksb-header-data.js?v=11',
   './assets/icon-180.png',
   './assets/icon-192.png',
   './assets/icon-512.png',

@@ -186,6 +186,13 @@ html, body {
 
 .btn-primary:hover:not(:disabled) { background: var(--crimson-hover); }
 
+.btn-share {
+  background: #15803d;
+  color: #ffffff;
+}
+
+.btn-share:hover:not(:disabled) { background: #16a34a; }
+
 .btn-secondary {
   background: var(--surface-2);
   color: var(--text);
@@ -247,10 +254,10 @@ html, body {
   font-weight: 600;
 }
 
-/* 3-Button Row: Download | Print | Send Mail (always sleek 3-column even on phones!) */
+/* 4-Button Row: Download | Share | Print | Mail */
 .action-grid {
   display: grid;
-  grid-template-columns: 1.2fr 1fr 1fr;
+  grid-template-columns: repeat(4, 1fr);
   gap: 8px;
   margin-bottom: 12px;
 }
@@ -711,18 +718,18 @@ html, body {
     padding: 12px 10px 12px;
   }
 
-  /* Compact 3-column mobile button bar (fits neatly on 1 row!) */
+  /* Compact 4-column mobile button bar (fits neatly on 1 row!) */
   .action-grid {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
   }
 
   .action-grid .btn {
     flex-direction: column;
     gap: 4px;
-    padding: 8px 6px;
-    font-size: 0.74rem;
-    min-height: 52px;
+    padding: 8px 4px;
+    font-size: 0.72rem;
+    min-height: 54px;
   }
 
   .action-grid .btn svg {

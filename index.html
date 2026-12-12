@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Oswald:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=10" />
+  <link rel="stylesheet" href="styles.css?v=11" />
 </head>
 <body>
   <main class="shell">
@@ -25,7 +25,7 @@
       <div class="brand-row">
         <div class="brand-titles">
           <h1 class="brand-name">THE KSB INSURANCE HUB<sup>™</sup></h1>
-          <p class="brand-sub">Upload Policy PDF · Print, Download or Mail</p>
+          <p class="brand-sub">Upload Policy PDF · Share, Print, Download or Mail</p>
         </div>
         <button type="button" class="install-pill" id="installAppBtn" aria-label="Install KSB Policy App">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -67,11 +67,15 @@
           <button type="button" class="link-btn" id="uploadAnotherBtn">Upload Another</button>
         </div>
 
-        <!-- Compact 3-Button Row: Download | Print | Send Mail -->
+        <!-- Compact 4-Button Row: Download | Share | Print | Send Mail -->
         <div class="action-grid">
           <button type="button" class="btn btn-primary" id="downloadBtn">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             <span>Download</span>
+          </button>
+          <button type="button" class="btn btn-share" id="shareBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            <span>Share</span>
           </button>
           <button type="button" class="btn btn-secondary" id="printBtn">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
@@ -79,7 +83,7 @@
           </button>
           <button type="button" class="btn btn-secondary" id="sendMailBtn">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-            <span>Send Mail</span>
+            <span>Mail</span>
           </button>
         </div>
 
@@ -191,7 +195,7 @@
 
   <script src="vendor/pdf-lib.min.js"></script>
   <script src="vendor/pdf.min.js"></script>
-  <script src="assets/ksb-header-data.js?v=10"></script>
-  <script src="app.js?v=10"></script>
+  <script src="assets/ksb-header-data.js?v=11"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>
