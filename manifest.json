@@ -1,10 +1,10 @@
 {
-  "id": "./",
+  "id": "/ksbinsurance/",
   "name": "The KSB Insurance Hub — Policy Header",
   "short_name": "KSB Policy",
   "description": "Attach The KSB Insurance Hub renewal header and footer to insurance policy PDFs.",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/ksbinsurance/",
+  "scope": "/ksbinsurance/",
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#07080a",
@@ -36,23 +36,24 @@
     }
   ],
   "share_target": {
-    "action": "./share-target",
+    "action": "/ksbinsurance/share-target",
     "method": "POST",
     "enctype": "multipart/form-data",
     "params": {
       "title": "title",
       "text": "text",
+      "url": "url",
       "files": [
         {
           "name": "pdf",
-          "accept": ["application/pdf", ".pdf"]
+          "accept": ["application/pdf", ".pdf", "application/octet-stream"]
         }
       ]
     }
   },
   "file_handlers": [
     {
-      "action": "./",
+      "action": "/ksbinsurance/",
       "accept": {
         "application/pdf": [".pdf"]
       }

@@ -1,12 +1,11 @@
-const CACHE_NAME = 'ksb-policy-app-v11';
+const CACHE_NAME = 'ksb-policy-app-v12';
 const SHARED_CACHE = 'ksb-shared-pdf-v1';
 const SHELL_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=11',
-  './app.js?v=11',
-  './manifest.json',
-  './assets/ksb-header-data.js?v=11',
+  './styles.css?v=12',
+  './app.js?v=12',
+  './assets/ksb-header-data.js?v=12',
   './assets/icon-180.png',
   './assets/icon-192.png',
   './assets/icon-512.png',
@@ -65,8 +64,8 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.includes('/api/')) return;
 
-  // Network-first for HTML/JS/CSS so updates arrive immediately; cache fallback when offline
-  if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('.js') || url.pathname.endsWith('.css')) {
+  // Network-first for HTML/JS/CSS/JSON (manifest must ALWAYS stay fresh for WebAPK share_target!)
+  if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('.js') || url.pathname.endsWith('.css') || url.pathname.endsWith('.json')) {
     event.respondWith(
       fetch(req)
         .then((res) => {
