@@ -113,6 +113,10 @@
     return btoa(binary);
   }
 
+  function dataUrlToUint8Array(dataUrl) {
+    return base64ToUint8Array(dataUrl.split(',')[1]);
+  }
+
   function setBusy(on, text) {
     el.busyOverlay.classList.toggle('hidden', !on);
     if (text) el.busyText.textContent = text;
@@ -136,7 +140,122 @@
     el.modalMsg.textContent = text;
   }
 
-  // ── STAMP PAGE 1 AT TOP (HEADER) & PAGE 2+ AT BOTTOM (FOOTER) ──
+  // ── HELPER: DRAW ONE BRANDED PAGE (PAGE 1 = TOP HEADER, PAGE 2+ = BOTTOM FOOTER) ──
+  function drawPageWithBranding(outDoc, pageWidth, pageHeight, drawSourceFn, headerImg, footerImg, pageIndex) {
+    const ptPerMm = 72 / 25.4;
+    const newPage = outDoc.addPage([pageWidth, pageHeight]);
+    newPage.drawRectangle({ x: 0, y: 0, width: pageWidth, height: pageHeight, color: rgb(1, 1, 1) });
+
+    if (pageIndex === 0 || !footerImg) {
+      // Page 1: Full KSB Print-Safe Header on TOP
+      const headerH = pageWidth * (headerImg.height / headerImg.width);
+      const gapPt = 1.5 * ptPerMm;
+      const bottomPadPt = 2 * ptPerMm;
+      const availH = Math.max(40, pageHeight - headerH - gapPt - bottomPadPt);
+      const scale = Math.min(1, availH / pageHeight);
+      const drawW = pageWidth * scale;
+      const drawH = pageHeight * scale;
+      const drawX = (pageWidth - drawW) / 2;
+      const drawY = Math.max(bottomPadPt, pageHeight - headerH - gapPt - drawH);
+
+      drawSourceFn(newPage, { x: drawX, y: drawY, width: drawW, height: drawH });
+      newPage.drawImage(headerImg, {
+        x: 0,
+        y: pageHeight - headerH,
+        width: pageWidth,
+        height: headerH,
+      });
+    } else {
+      // Page 2 onwards: Slim KSB Print-Safe Footer on BOTTOM
+      const footerH = pageWidth * (footerImg.height / footerImg.width);
+      const gapPt = 1.8 * ptPerMm;
+      const topPadPt = 2 * ptPerMm;
+      const availH = Math.max(40, pageHeight - footerH - gapPt - topPadPt);
+      const scale = Math.min(1, availH / pageHeight);
+      const drawW = pageWidth * scale;
+      const drawH = pageHeight * scale;
+      const drawX = (pageWidth - drawW) / 2;
+      const drawY = footerH + gapPt + (availH - drawH) / 2;
+
+      drawSourceFn(newPage, { x: drawX, y: drawY, width: drawW, height: drawH });
+      newPage.drawImage(footerImg, {
+        x: 0,
+        y: 0,
+        width: pageWidth,
+        height: footerH,
+      });
+    }
+  }
+
+  // ── DECRYPT & RENDER VIA PDF.JS (HANDLES OWNER-ENCRYPTED & SIGNED INSURER PDFs) ──
+  async function openWithPdfJs(originalBytes, password) {
+    const params = { data: new Uint8Array(originalBytes) };
+    if (password !== undefined) params.password = password;
+    return await pdfjsLib.getDocument(params).promise;
+  }
+
+  async function stampViaPdfJsFallback(originalBytes, headerImg, footerImg, outDoc) {
+    let pdf;
+    let password;
+    while (true) {
+      try {
+        pdf = await openWithPdfJs(originalBytes, password);
+        break;
+      } catch (err) {
+        if (err && err.name === 'PasswordException') {
+          const msg =
+            err.code === 2
+              ? 'Incorrect password. Please enter the PDF password to unlock this policy:'
+              : 'This policy PDF requires a password to open. Please enter the PDF password:';
+          const entered = window.prompt(msg);
+          if (entered === null) {
+            throw new Error('PASSWORD_CANCELLED');
+          }
+          password = entered;
+        } else {
+          throw err;
+        }
+      }
+    }
+
+    const totalPages = pdf.numPages;
+    // Render each page crisply (~215 DPI) so small tables, ₹ symbols & QR codes stay sharp while keeping email size compact
+    const renderScale = 2.8;
+
+    for (let p = 1; p <= totalPages; p++) {
+      setBusy(true, totalPages > 1 ? `Processing secured policy (Page ${p} of ${totalPages})...` : 'Unlocking & attaching KSB header...');
+      const page = await pdf.getPage(p);
+      const baseVp = page.getViewport({ scale: 1 });
+      const hiVp = page.getViewport({ scale: renderScale });
+
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.floor(hiVp.width);
+      canvas.height = Math.floor(hiVp.height);
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      await page.render({ canvasContext: ctx, viewport: hiVp }).promise;
+
+      // High-quality JPEG keeps crisp text & QR codes while keeping multi-page PDFs compact for WhatsApp/Gmail
+      const jpgBytes = dataUrlToUint8Array(canvas.toDataURL('image/jpeg', 0.92));
+      const embeddedImg = await outDoc.embedJpg(jpgBytes);
+
+      drawPageWithBranding(
+        outDoc,
+        baseVp.width,
+        baseVp.height,
+        (targetPage, box) => targetPage.drawImage(embeddedImg, box),
+        headerImg,
+        footerImg,
+        p - 1
+      );
+    }
+
+    return totalPages;
+  }
+
+  // ── MAIN STAMPER: FAST VECTOR PATH FOR PLAIN PDFs + AUTO PDF.JS DECRYPT FOR SECURED INSURER PDFs ──
   async function attachKsbHeader(originalBytes) {
     if (!state.headerBytes) {
       state.headerBytes = base64ToUint8Array(window.KSB_DEFAULT_HEADER_PNG_B64);
@@ -145,76 +264,53 @@
       state.footerBytes = base64ToUint8Array(window.KSB_DEFAULT_FOOTER_PNG_B64);
     }
 
-    const srcDoc = await PDFDocument.load(originalBytes, { ignoreEncryption: true });
     const outDoc = await PDFDocument.create();
     const headerImg = await outDoc.embedPng(state.headerBytes);
     const footerImg = state.footerBytes ? await outDoc.embedPng(state.footerBytes) : null;
-    const srcPages = srcDoc.getPages();
-    const ptPerMm = 72 / 25.4;
 
-    for (let i = 0; i < srcPages.length; i++) {
-      const srcPage = srcPages[i];
-      const { width: origW, height: origH } = srcPage.getSize();
-      const newPage = outDoc.addPage([origW, origH]);
-      newPage.drawRectangle({ x: 0, y: 0, width: origW, height: origH, color: rgb(1, 1, 1) });
-      const embedded = await outDoc.embedPage(srcPage);
+    // 1. Try direct pure-vector embed ONLY for unencrypted PDFs
+    let usedVectorPath = false;
+    let pageCount = 0;
 
-      if (i === 0 || !footerImg) {
-        // Page 1: Full KSB Print-Safe Header on TOP
-        const headerH = origW * (headerImg.height / headerImg.width);
-        const gapPt = 1.5 * ptPerMm;
-        const bottomPadPt = 2 * ptPerMm;
-        const availH = Math.max(40, origH - headerH - gapPt - bottomPadPt);
-        const scale = Math.min(1, availH / origH);
-        const drawW = origW * scale;
-        const drawH = origH * scale;
-        const drawX = (origW - drawW) / 2;
-        const drawY = origH - headerH - gapPt - drawH;
+    try {
+      const srcDoc = await PDFDocument.load(originalBytes); // throws cleanly if encrypted!
+      const srcPages = srcDoc.getPages();
+      pageCount = srcPages.length;
 
-        newPage.drawPage(embedded, {
-          x: drawX,
-          y: Math.max(bottomPadPt, drawY),
-          width: drawW,
-          height: drawH,
-        });
-
-        newPage.drawImage(headerImg, {
-          x: 0,
-          y: origH - headerH,
-          width: origW,
-          height: headerH,
-        });
-      } else {
-        // Page 2 onwards: Slim KSB Print-Safe Footer on BOTTOM
-        const footerH = origW * (footerImg.height / footerImg.width);
-        const gapPt = 1.8 * ptPerMm;
-        const topPadPt = 2 * ptPerMm;
-        const availH = Math.max(40, origH - footerH - gapPt - topPadPt);
-        const scale = Math.min(1, availH / origH);
-        const drawW = origW * scale;
-        const drawH = origH * scale;
-        const drawX = (origW - drawW) / 2;
-        const drawY = footerH + gapPt + (availH - drawH) / 2;
-
-        newPage.drawPage(embedded, {
-          x: drawX,
-          y: drawY,
-          width: drawW,
-          height: drawH,
-        });
-
-        newPage.drawImage(footerImg, {
-          x: 0,
-          y: 0,
-          width: origW,
-          height: footerH,
-        });
+      for (let i = 0; i < srcPages.length; i++) {
+        const srcPage = srcPages[i];
+        const { width: origW, height: origH } = srcPage.getSize();
+        const embedded = await outDoc.embedPage(srcPage);
+        drawPageWithBranding(
+          outDoc,
+          origW,
+          origH,
+          (targetPage, box) => targetPage.drawPage(embedded, box),
+          headerImg,
+          footerImg,
+          i
+        );
       }
+      usedVectorPath = true;
+    } catch (_) {
+      usedVectorPath = false;
+    }
+
+    // 2. Fallback to PDF.js decryption (handles owner-encrypted / digitally signed Indian insurer PDFs & password PDFs!)
+    if (!usedVectorPath) {
+      const freshOutDoc = await PDFDocument.create();
+      const freshHeader = await freshOutDoc.embedPng(state.headerBytes);
+      const freshFooter = state.footerBytes ? await freshOutDoc.embedPng(state.footerBytes) : null;
+      pageCount = await stampViaPdfJsFallback(originalBytes, freshHeader, freshFooter, freshOutDoc);
+      return {
+        bytes: await freshOutDoc.save(),
+        pageCount,
+      };
     }
 
     return {
       bytes: await outDoc.save(),
-      pageCount: srcPages.length,
+      pageCount,
     };
   }
 
@@ -274,7 +370,6 @@
   }
 
   async function loadMailConfig() {
-    // Detect whether local Python server.py is running; otherwise seamlessly use GitHub Pages Google Script mode
     if (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost') {
       try {
         const res = await fetch('/api/mail-config', { cache: 'no-store' });
@@ -331,7 +426,6 @@
           setMailBanner('error', `Auto-mail failed: ${data.error || 'Check Auto-Mail Settings'}`);
         }
       } else {
-        // GitHub Pages mode: POST as text/plain to avoid CORS preflight with Google Apps Script
         const res = await fetch(cfg.webhookUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -385,7 +479,8 @@
     } catch (err) {
       console.error(err);
       setBusy(false);
-      alert('Could not open this PDF. If it is password-protected, please unlock it first.');
+      if (err && err.message === 'PASSWORD_CANCELLED') return;
+      alert('Could not process this PDF file. Please verify the file is a valid PDF.');
     }
   }
 
