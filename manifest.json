@@ -1,0 +1,9 @@
+{
+  "name": "The KSB Insurance Hub — Policy Header Studio",
+  "short_name": "KSB Policy Head",
+  "description": "Attach The KSB Insurance Hub detachable renewal header to insurance policy PDFs privately in your browser.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#07080a",
+  "theme_color": "#0f172a"
+}

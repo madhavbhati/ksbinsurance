@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE KSB INSURANCE HUB™ — Policy Header</title>
+  <meta name="theme-color" content="#07080a" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Oswald:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="shell">
+    <!-- Minimal Brand Header -->
+    <header class="brand-header">
+      <h1 class="brand-name">THE KSB INSURANCE HUB<sup>™</sup></h1>
+      <p class="brand-sub">Upload Policy PDF &amp; Get KSB Renewal Header Attached</p>
+    </header>
+
+    <!-- Single Ultra-Simple Card -->
+    <section class="card">
+      <input type="file" id="fileInput" accept="application/pdf,.pdf" hidden />
+
+      <!-- STATE 1: UPLOAD ONLY -->
+      <div class="upload-box" id="uploadBox" role="button" tabindex="0" aria-label="Upload Policy PDF">
+        <div class="upload-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <path d="M12 18v-6"/>
+            <path d="M9 15l3-3 3 3"/>
+          </svg>
+        </div>
+        <button type="button" class="btn btn-primary btn-lg" id="uploadBtn">Upload Policy PDF</button>
+        <p class="upload-hint">or drag &amp; drop PDF here</p>
+      </div>
+
+      <!-- STATE 2: READY TO DOWNLOAD + SIMPLE PREVIEW -->
+      <div class="result-box hidden" id="resultBox">
+        <div class="result-top">
+          <div class="file-meta">
+            <span class="file-name" id="fileName">Policy_KSB.pdf</span>
+            <span class="file-pages" id="filePages">1 page · KSB header attached</span>
+          </div>
+          <button type="button" class="link-btn" id="uploadAnotherBtn">Upload Another</button>
+        </div>
+
+        <!-- Clean Primary Download Button -->
+        <div class="action-row">
+          <button type="button" class="btn btn-primary btn-lg" id="downloadBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Download PDF</span>
+          </button>
+        </div>
+
+        <!-- Auto-Mail Status Banner -->
+        <div class="mail-banner hidden" id="mailBanner"></div>
+
+        <!-- Crisp Live Preview of the Stamped Page -->
+        <div class="preview-wrap">
+          <div class="preview-nav hidden" id="previewNav">
+            <button type="button" class="nav-btn" id="prevBtn" aria-label="Previous page">‹ Prev</button>
+            <span id="pageLabel">Page 1 of 1</span>
+            <button type="button" class="nav-btn" id="nextBtn" aria-label="Next page">Next ›</button>
+          </div>
+          <div class="canvas-holder">
+            <canvas id="previewCanvas"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Processing Overlay -->
+      <div class="busy hidden" id="busyOverlay">
+        <div class="spinner"></div>
+        <span id="busyText">Attaching KSB header...</span>
+      </div>
+
+      <!-- Minimal Auto-Mail Footer Bar -->
+      <footer class="mail-bar">
+        <div class="mail-status">
+          <span class="dot off" id="mailDot"></span>
+          <span id="mailLabel">Auto-Mail: Not set up</span>
+        </div>
+        <button type="button" class="link-btn" id="openMailSettingsBtn">Auto-Mail Settings</button>
+      </footer>
+    </section>
+  </main>
+
+  <!-- Simple Auto-Mail Setup Modal (Works on BOTH GitHub Pages via Google Script & Local Server via SMTP) -->
+  <div class="modal-backdrop hidden" id="mailModal" role="dialog" aria-modal="true" aria-labelledby="mailModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="mailModalTitle">Auto-Mail Settings</h2>
+        <button type="button" class="close-btn" id="closeModalBtn" aria-label="Close">×</button>
+      </div>
+      <p class="modal-desc" id="modalDesc">Automatically email every stamped policy PDF to your inbox right after upload.</p>
+
+      <form id="mailForm" class="modal-form">
+        <label class="toggle-row">
+          <input type="checkbox" id="mailEnabled" checked />
+          <span>Automatically mail PDF after upload</span>
+        </label>
+
+        <label class="field">
+          <span>Send PDF To (Your Email ID)</span>
+          <input type="email" id="toEmail" class="input" placeholder="theksb11@gmail.com" value="theksb11@gmail.com" required />
+        </label>
+
+        <!-- Mode A: Online / GitHub Pages (Free Google Apps Script Webhook) -->
+        <div id="webhookFields" class="mode-fields">
+          <label class="field">
+            <span>Google Apps Script Web App URL <small>(Free Gmail sender — paste your script.google.com/macros/s/.../exec URL)</small></span>
+            <input type="url" id="webhookUrl" class="input" placeholder="https://script.google.com/macros/s/.../exec" />
+          </label>
+          <div class="script-helper">
+            <span>Need the free 1-time Gmail script?</span>
+            <button type="button" class="link-btn" id="copyScriptBtn">Copy Google Script</button>
+          </div>
+        </div>
+
+        <!-- Mode B: Local Mac Server SMTP -->
+        <div id="smtpFields" class="mode-fields hidden">
+          <label class="field">
+            <span>Sender Gmail / SMTP Email</span>
+            <input type="email" id="smtpUser" class="input" placeholder="yourgmail@gmail.com" />
+          </label>
+          <label class="field">
+            <span>Gmail App Password <small>(16-char code from Google Account → Security → App Passwords)</small></span>
+            <input type="password" id="smtpPass" class="input" placeholder="xxxx xxxx xxxx xxxx" autocomplete="new-password" />
+          </label>
+          <details class="advanced">
+            <summary>Custom SMTP Server (optional — defaults to Gmail)</summary>
+            <div class="field-row">
+              <label class="field">
+                <span>SMTP Host</span>
+                <input type="text" id="smtpHost" class="input" value="smtp.gmail.com" />
+              </label>
+              <label class="field">
+                <span>Port</span>
+                <input type="number" id="smtpPort" class="input" value="465" />
+              </label>
+            </div>
+          </details>
+        </div>
+
+        <div class="modal-msg hidden" id="modalMsg"></div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="testMailBtn">Save &amp; Send Test Mail</button>
+          <button type="submit" class="btn btn-primary" id="saveMailBtn">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="vendor/pdf-lib.min.js"></script>
+  <script src="vendor/pdf.min.js"></script>
+  <script src="assets/ksb-header-data.js?v=6"></script>
+  <script src="app.js?v=6"></script>
+</body>
+</html>

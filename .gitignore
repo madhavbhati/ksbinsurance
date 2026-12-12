@@ -1,0 +1,5 @@
+# Keep local secrets and OS clutter out of GitHub
+email_config.json
+.DS_Store
+__pycache__/
+*.pyc
